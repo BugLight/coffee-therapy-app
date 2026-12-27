@@ -52,6 +52,7 @@
                 pkgs.libiconv
                 androidPackages.androidsdk
                 pkgs.jdk
+                pkgs.tailwindcss_4
               ]
               ++ lib.concatMap (crate: crate.crane.args.buildInputs) (lib.attrValues config.rust-project.crates);
             packages =
