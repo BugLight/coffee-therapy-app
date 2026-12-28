@@ -2,8 +2,8 @@ use dioxus::prelude::*;
 
 use views::*;
 
-mod android;
 mod components;
+mod platform;
 mod views;
 
 #[derive(Debug, Clone, Routable, PartialEq)]

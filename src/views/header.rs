@@ -1,4 +1,4 @@
-use crate::android::component::GlobalBackHandler;
+use crate::components::back::GlobalBackHandler;
 use crate::components::navbar::*;
 use crate::Route;
 use dioxus::prelude::*;

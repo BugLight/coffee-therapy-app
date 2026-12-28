@@ -1,33 +1,23 @@
 use dioxus::prelude::*;
 use std::time::{Duration, Instant};
-use tokio::sync::mpsc;
 
-use crate::android::bridge::register_back_handler;
+use crate::platform::events::*;
 
 #[component]
 pub fn GlobalBackHandler() -> Element {
     let navigator = use_navigator();
 
     use_effect(move || {
-        // This effect runs only once when the component is created
-        let (tx, mut rx) = mpsc::unbounded_channel::<()>();
-
-        #[cfg(target_os = "android")]
-        register_back_handler(tx);
-
-        // Spawn a persistent task to listen for back-press events
-        spawn(async move {
-            let mut last_back: Option<Instant> = None;
-
-            while rx.recv().await.is_some() {
+        let mut last_back: Option<Instant> = None;
+        PlatformEventListener::get().on_event(move |event| {
+            if let PlatformEvent::Back = event {
                 if navigator.can_go_back() {
                     navigator.go_back();
                     last_back = None;
-                    continue;
+                    return;
                 }
 
                 let now = Instant::now();
-
                 if last_back
                     .map(|t| now.duration_since(t) <= Duration::from_secs(2))
                     .unwrap_or(false)
